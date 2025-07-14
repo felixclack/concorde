@@ -25,7 +25,7 @@ module Concorde
         data: { title: "New Todo" }
       )
       
-      get sync_pull_path, params: { since_id: old_change.id }, headers: @headers
+      get '/concorde/sync/pull', params: { since_id: old_change.id }, headers: @headers
       
       assert_response :success
       json = JSON.parse(response.body)
@@ -37,7 +37,7 @@ module Concorde
     end
     
     test "pull endpoint requires client ID" do
-      get sync_pull_path, params: { since_id: 0 }
+      get '/concorde/sync/pull', params: { since_id: 0 }
       
       assert_response :bad_request
       json = JSON.parse(response.body)
@@ -56,7 +56,7 @@ module Concorde
       ]
       
       assert_difference 'Concorde::ChangeLog.count', 1 do
-        post sync_push_path, params: { mutations: mutations }, headers: @headers, as: :json
+        post '/concorde/sync/push', params: { mutations: mutations }, headers: @headers, as: :json
       end
       
       assert_response :success
@@ -83,7 +83,7 @@ module Concorde
       ]
       
       assert_no_difference 'Concorde::ChangeLog.count' do
-        post sync_push_path, params: { mutations: mutations }, headers: @headers, as: :json
+        post '/concorde/sync/push', params: { mutations: mutations }, headers: @headers, as: :json
       end
       
       assert_response :success
@@ -114,7 +114,7 @@ module Concorde
       ]
       
       assert_difference 'Concorde::ChangeLog.count', 1 do
-        post sync_push_path, params: { mutations: mutations }, headers: @headers, as: :json
+        post '/concorde/sync/push', params: { mutations: mutations }, headers: @headers, as: :json
       end
       
       assert_response :success
@@ -125,7 +125,7 @@ module Concorde
     end
     
     test "push endpoint handles empty mutations array" do
-      post sync_push_path, params: { mutations: [] }, headers: @headers, as: :json
+      post '/concorde/sync/push', params: { mutations: [] }, headers: @headers, as: :json
       
       assert_response :success
       json = JSON.parse(response.body)

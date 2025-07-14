@@ -3,14 +3,13 @@ module Concorde
     isolate_namespace Concorde
 
     initializer "concorde.solid_stack_setup" do |app|
-      # Ensure SolidCable is used for ActionCable if not already configured
-      if Rails.application.config.respond_to?(:action_cable)
-        Rails.application.config.action_cable.adapter ||= :solid_cable
-      end
-
-      # Ensure SolidQueue is used for ActiveJob if not already configured
-      if Rails.application.config.respond_to?(:active_job)
-        Rails.application.config.active_job.queue_adapter ||= :solid_queue
+      # Only set up SolidCable and SolidQueue in non-test environments
+      unless Rails.env.test?
+        # Ensure SolidCable is used for ActionCable if not already configured
+        app.config.action_cable.adapter = :solid_cable if app.config.respond_to?(:action_cable)
+        
+        # Ensure SolidQueue is used for ActiveJob if not already configured  
+        app.config.active_job.queue_adapter = :solid_queue if app.config.respond_to?(:active_job)
       end
     end
 
