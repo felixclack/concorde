@@ -10,6 +10,9 @@ module Concorde
       changes = apply_user_scope(changes) if current_user.present?
       changes = changes.limit(1000) # Prevent huge responses
       
+      # Update client's last sync
+      @sync_client.touch_last_seen
+      
       render json: {
         changes: changes.map { |change| serialize_change(change) },
         last_change_id: changes.last&.id || last_sync_id,
@@ -68,6 +71,7 @@ module Concorde
       if client_uuid.present?
         @sync_client = SyncClient.find_or_create_by(client_uuid: client_uuid) do |client|
           client.user = current_user if respond_to?(:current_user) && current_user
+          client.last_seen_at = Time.current
         end
         Thread.current[:concorde_sync_client_id] = client_uuid
       else
